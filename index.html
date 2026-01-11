@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle-Fi - Smart Cattle Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .navbar {
+            background: #1a1a1a;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 0.8rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #1a1a1a;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            text-shadow: none;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .channel-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .channel-card:active {
+            transform: scale(0.98);
+        }
+
+        .channel-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .cow-icon {
+            font-size: clamp(2rem, 5vw, 3rem);
+        }
+
+        .channel-info h3 {
+            color: #1a1a1a;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .channel-info p {
+            color: #666;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+        .channel-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 0.8rem 0.5rem;
+            background: #1a1a1a;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            opacity: 0.9;
+        }
+
+        .health-analysis {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .analysis-header h2 {
+            color: #1a1a1a;
+            font-size: clamp(1.3rem, 4vw, 2rem);
+        }
+
+        .chart-container {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chart-placeholder {
+            height: 350px;
+            position: relative;
+            min-width: 300px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: pan-y;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+
+        .feature-icon {
+            font-size: clamp(2.5rem, 6vw, 3.5rem);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-section h2 {
+            color: #1a1a1a;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 1.5rem;
+        }
+
+        .info-section p {
+            color: #555;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .health-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .indicator {
+            background: #f5f5f5;
+            padding: 1.2rem 0.8rem;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .indicator h4 {
+            color: #1a1a1a;
+            margin-bottom: 0.5rem;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .indicator-value {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .status-healthy {
+            background: #2d2d2d;
+            color: white;
+        }
+
+        .status-warning {
+            background: #666;
+            color: white;
+        }
+
+        .status-critical {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .back-button {
+            background: #666;
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            touch-action: manipulation;
+        }
+
+        .back-button:hover {
+            background: #555;
+        }
+
+        .back-button:active {
+            transform: scale(0.95);
+        }
+
+        .add-cow-card {
+            background: #f5f5f5;
+            border: 2px dashed #999;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+            touch-action: manipulation;
+        }
+
+        .add-cow-card:hover {
+            background: #e8e8e8;
+            border-color: #666;
+        }
+
+        .add-cow-card:active {
+            transform: scale(0.98);
+        }
+
+        .add-cow-icon {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .add-cow-card h3 {
+            color: #1a1a1a;
+            margin-bottom: 0.5rem;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+        }
+
+        .add-cow-card p {
+            color: #666;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            margin: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #1a1a1a;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            color: #666;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0.5rem;
+            touch-action: manipulation;
+        }
+
+        .close-btn:hover {
+            color: #1a1a1a;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #1a1a1a;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+
+        .device-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            background: #f5f5f5;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #999;
+        }
+
+        .status-dot.connected {
+            background: #2d2d2d;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #1a1a1a;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+            touch-action: manipulation;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .indicator-clickable {
+            cursor: pointer;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .indicator-clickable:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .indicator-clickable:active {
+            transform: scale(0.98);
+        }
+
+        .detail-modal-content {
+            max-width: 700px;
+        }
+
+        .detail-chart {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .detail-stat {
+            background: #f5f5f5;
+            padding: 0.8rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .detail-stat-label {
+            color: #666;
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-stat-value {
+            color: #1a1a1a;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            font-weight: bold;
+        }
+
+        /* Mobile-specific optimizations */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.8rem;
+            }
+
+            .nav-links {
+                width: 100%;
+                margin-top: 0.5rem;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                line-height: 1.2;
+            }
+
+            .channel-stats {
+                grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            }
+
+            .info-section ul {
+                padding-left: 1.2rem;
+            }
+
+            .info-section h3 {
+                font-size: clamp(1.2rem, 4vw, 1.5rem);
+            }
+        }
+
+        /* Prevent zoom on input focus (iOS) */
+        @media (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Better scrollbar for mobile */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="logo-icon">🐄</span>
+            <span>Cattle-Fi</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="showPage('home')">Home</a></li>
+            <li><a href="#" onclick="showPage('channels')">My Channels</a></li>
+            <li><a href="#" onclick="showPage('analysis')">Health Analysis</a></li>
+            <li><a href="#" onclick="showPage('help')">Help</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>🐄 Welcome to Cattle-Fi</h1>
+                <p>Smart IoT-Based Cattle Health Monitoring System</p>
+                <button class="btn-primary" onclick="showPage('channels')">Explore Channels →</button>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Real-Time Monitoring</h3>
+                    <p>Track your cattle's vital signs and activities in real-time with IoT sensors</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏥</div>
+                    <h3>Health Analysis</h3>
+                    <p>Advanced AI-powered health diagnostics and predictive analytics</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile Access</h3>
+                    <p>Access your cattle data anywhere, anytime from any device</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Smart Alerts</h3>
+                    <p>Instant notifications for abnormal health indicators</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Data Visualization</h3>
+                    <p>Beautiful charts and graphs for better insights</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">☁️</div>
+                    <h3>Cloud Storage</h3>
+                    <p>Secure cloud-based data storage with automatic backups</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Channels Page -->
+        <div id="channels" class="page">
+            <button class="back-button" onclick="showPage('home')">← Back to Home</button>
+            <div class="hero">
+                <h1>My Cattle Channels</h1>
+                <p>Monitor and manage your cattle's health data</p>
+            </div>
+
+            <div class="channels-grid">
+                <div class="channel-card" onclick="showPage('analysis')">
+                    <div class="channel-header">
+                        <div class="cow-icon">🐄</div>
+                        <div class="channel-info">
+                            <h3>Bella</h3>
+                            <p>Holstein Dairy Cow • ID: 3212896</p>
+                            <div class="device-status" style="margin-top: 0.5rem;">
+                                <span class="status-dot connected"></span>
+                                <span style="color: #2d2d2d; font-size: 0.9rem; font-weight: bold;">Device Connected</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="stat">
+                            <span class="stat-value">98.6°F</span>
+                            <span class="stat-label">Temp</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">72</span>
+                            <span class="stat-label">Heart Rate</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Active</span>
+                            <span class="stat-label">Status</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="channel-card" onclick="showPage('analysis')">
+                    <div class="channel-header">
+                        <div class="cow-icon">🐄</div>
+                        <div class="channel-info">
+                            <h3>Daisy</h3>
+                            <p>Jersey Cow • ID: 3212897</p>
+                            <div class="device-status" style="margin-top: 0.5rem;">
+                                <span class="status-dot connected"></span>
+                                <span style="color: #2d2d2d; font-size: 0.9rem; font-weight: bold;">Device Connected</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="stat">
+                            <span class="stat-value">99.1°F</span>
+                            <span class="stat-label">Temp</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">68</span>
+                            <span class="stat-label">Heart Rate</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Resting</span>
+                            <span class="stat-label">Status</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="channel-card" onclick="showPage('analysis')">
+                    <div class="channel-header">
+                        <div class="cow-icon">🐄</div>
+                        <div class="channel-info">
+                            <h3>Rosie</h3>
+                            <p>Angus Cow • ID: 3212898</p>
+                            <div class="device-status" style="margin-top: 0.5rem;">
+                                <span class="status-dot"></span>
+                                <span style="color: #999; font-size: 0.9rem; font-weight: bold;">Device Offline</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="channel-stats">
+                        <div class="stat">
+                            <span class="stat-value">98.4°F</span>
+                            <span class="stat-label">Temp</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">70</span>
+                            <span class="stat-label">Heart Rate</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Feeding</span>
+                            <span class="stat-label">Status</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="add-cow-card" onclick="openAddCowModal()">
+                    <div class="add-cow-icon">➕</div>
+                    <h3>Add New Cow</h3>
+                    <p>Connect a new device to monitor</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Analysis Page -->
+        <div id="analysis" class="page">
+            <button class="back-button" onclick="showPage('channels')">← Back to Channels</button>
+            <div class="health-analysis">
+                <div class="analysis-header">
+                    <h2>🏥 Cattle Health Analysis</h2>
+                    <button class="btn-primary">Export Report</button>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="color: #1a1a1a; margin-bottom: 1rem;">Real-time Health Monitoring</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+
+                <h3 style="color: #1a1a1a; margin-bottom: 1rem;">Current Health Indicators (Click for Details)</h3>
+                <div class="health-indicators">
+                    <div class="indicator indicator-clickable" onclick="openDetailModal('temperature')">
+                        <h4>Temperature</h4>
+                        <div class="indicator-value">98.6°F</div>
+                        <span class="status-badge status-healthy">Normal</span>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">Click to view details →</p>
+                    </div>
+                    <div class="indicator indicator-clickable" onclick="openDetailModal('heartrate')">
+                        <h4>Heart Rate</h4>
+                        <div class="indicator-value">72 BPM</div>
+                        <span class="status-badge status-healthy">Normal</span>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">Click to view details →</p>
+                    </div>
+                    <div class="indicator indicator-clickable" onclick="openDetailModal('activity')">
+                        <h4>Activity</h4>
+                        <div class="indicator-value">85%</div>
+                        <span class="status-badge status-healthy">Active</span>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">Click to view details →</p>
+                    </div>
+                    <div class="indicator indicator-clickable" onclick="openDetailModal('rumination')">
+                        <h4>Rumination</h4>
+                        <div class="indicator-value">420 min</div>
+                        <span class="status-badge status-healthy">Optimal</span>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">Click to view details →</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f5f5f5; border-left: 4px solid #1a1a1a; border-radius: 5px;">
+                    <h4 style="color: #1a1a1a; margin-bottom: 0.5rem;">AI Health Insight</h4>
+                    <p style="color: #555;">All monitored cattle are showing healthy vital signs. Bella's activity levels have increased by 15% compared to last week, indicating good health and energy. Continue current feeding schedule.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Page -->
+        <div id="help" class="page">
+            <button class="back-button" onclick="showPage('home')">← Back to Home</button>
+            <div class="info-section">
+                <h2>📚 About Cattle-Fi</h2>
+                <p>Cattle-Fi is an innovative IoT-based smart cattle health monitoring system designed to revolutionize livestock management. Our platform combines cutting-edge sensor technology with advanced data analytics to provide farmers with real-time insights into their cattle's health and well-being.</p>
+                
+                <h3 style="color: #1a1a1a; margin-top: 2rem; margin-bottom: 1rem;">🎯 Key Features</h3>
+                <ul style="color: #555; font-size: 1.1rem; line-height: 2;">
+                    <li><strong>Real-Time Health Monitoring:</strong> Track vital signs including temperature, heart rate, and respiratory rate 24/7</li>
+                    <li><strong>Activity Tracking:</strong> Monitor movement patterns, feeding behavior, and rumination cycles</li>
+                    <li><strong>AI-Powered Analytics:</strong> Advanced algorithms detect early signs of illness or stress</li>
+                    <li><strong>Smart Alerts:</strong> Receive instant notifications when abnormal patterns are detected</li>
+                    <li><strong>Cloud Data Storage:</strong> Secure, accessible data storage with historical analysis</li>
+                    <li><strong>Multi-Device Support:</strong> Access from smartphones, tablets, or computers</li>
+                    <li><strong>Custom Channels:</strong> Create individual monitoring channels for each cow</li>
+                    <li><strong>Export Reports:</strong> Generate detailed health reports for veterinary consultations</li>
+                </ul>
+
+                <h3 style="color: #1a1a1a; margin-top: 2rem; margin-bottom: 1rem;">🚀 How It Works</h3>
+                <p>Each cow is equipped with a lightweight IoT sensor collar that continuously monitors vital signs. The data is transmitted to our cloud platform where it's processed using machine learning algorithms. The system analyzes patterns, detects anomalies, and provides actionable insights through an intuitive dashboard.</p>
+
+                <h3 style="color: #1a1a1a; margin-top: 2rem; margin-bottom: 1rem;">💡 Getting Started</h3>
+                <p>1. Click "My Channels" to view all your monitored cattle<br>
+                2. Select a cow to view detailed health metrics<br>
+                3. Access "Health Analysis" for comprehensive reports<br>
+                4. Set up custom alerts in channel settings<br>
+                5. Export data for veterinary consultations</p>
+
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #1a1a1a; border-radius: 5px; color: white;">
+                    <h4 style="margin-bottom: 0.5rem;">Need Assistance?</h4>
+                    <p>Contact our support team at support@cattle-fi.com or call +91-1234567890</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Cow Modal -->
+    <div id="addCowModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Cow</h2>
+                <button class="close-btn" onclick="closeAddCowModal()">&times;</button>
+            </div>
+            
+            <form onsubmit="addNewCow(event)">
+                <div class="form-group">
+                    <label>Cow Name</label>
+                    <input type="text" id="cowName" placeholder="Enter cow name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Breed</label>
+                    <select id="cowBreed" required>
+                        <option value="">Select breed</option>
+                        <option value="Holstein">Holstein</option>
+                        <option value="Jersey">Jersey</option>
+                        <option value="Angus">Angus</option>
+                        <option value="Hereford">Hereford</option>
+                        <option value="Brahman">Brahman</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Device ID</label>
+                    <input type="text" id="deviceId" placeholder="Enter device ID (e.g., CF-12345)" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Device Connection Status</label>
+                    <div class="device-status">
+                        <span class="status-dot" id="deviceStatusDot"></span>
+                        <span id="deviceStatusText">Not Connected</span>
+                    </div>
+                    <button type="button" class="btn-secondary" style="margin-top: 0.5rem; width: 100%;" onclick="testConnection()">Test Connection</button>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" onclick="closeAddCowModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" style="flex: 1;">Add Cow</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content detail-modal-content">
+            <div class="modal-header">
+                <h2 id="detailTitle">Metric Details</h2>
+                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (pageId === 'analysis') {
+                setTimeout(() => initChart(), 100);
+            }
+        }
+
+        function initChart() {
+            const canvas = document.getElementById('healthChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.offsetWidth;
+            const height = 400;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const data = {
+                temperature: [98.2, 98.4, 98.6, 98.8, 98.6, 98.5, 98.7, 98.6, 98.4, 98.6, 98.8, 98.9, 99.0, 98.8, 98.6],
+                heartRate: [68, 70, 72, 71, 73, 72, 70, 71, 72, 74, 73, 72, 71, 70, 72],
+                activity: [75, 78, 82, 85, 88, 85, 83, 86, 88, 90, 87, 85, 84, 86, 85]
+            };
+            
+            const padding = 60;
+            const graphWidth = width - padding * 2;
+            const graphHeight = height - padding * 2;
+            
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (graphHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (graphHeight / 5) * i;
+                const value = 100 - (i * 20);
+                ctx.fillText(value, padding - 10, y + 4);
+            }
+            
+            ctx.textAlign = 'center';
+            for (let i = 0; i < data.temperature.length; i += 3) {
+                const x = padding + (graphWidth / (data.temperature.length - 1)) * i;
+                ctx.fillText(`${i}:00`, x, height - padding + 20);
+            }
+            
+            function drawLine(dataArray, color, normalize) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                
+                dataArray.forEach((value, index) => {
+                    const x = padding + (graphWidth / (dataArray.length - 1)) * index;
+                    const normalizedValue = normalize(value);
+                    const y = padding + graphHeight - (normalizedValue / 100) * graphHeight;
+                    
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                
+                ctx.stroke();
+                
+                dataArray.forEach((value, index) => {
+                    const x = padding + (graphWidth / (dataArray.length - 1)) * index;
+                    const normalizedValue = normalize(value);
+                    const y = padding + graphHeight - (normalizedValue / 100) * graphHeight;
+                    
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            
+            drawLine(data.temperature, '#1a1a1a', (val) => ((val - 97) / 3) * 100);
+            drawLine(data.heartRate, '#666', (val) => ((val - 60) / 40) * 100);
+            drawLine(data.activity, '#999', (val) => val);
+            
+            const legendY = 30;
+            const legends = [
+                { color: '#1a1a1a', label: 'Temperature (°F)' },
+                { color: '#666', label: 'Heart Rate (BPM)' },
+                { color: '#999', label: 'Activity (%)' }
+            ];
+            
+            ctx.font = 'bold 13px Arial';
+            ctx.textAlign = 'left';
+            legends.forEach((legend, index) => {
+                const x = padding + index * 180;
+                ctx.fillStyle = legend.color;
+                ctx.fillRect(x, legendY - 8, 20, 3);
+                ctx.fillStyle = '#333';
+                ctx.fillText(legend.label, x + 25, legendY);
+            });
+            
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Time (Hours)', width / 2, height - 10);
+            
+            ctx.save();
+            ctx.translate(15, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Values', 0, 0);
+            ctx.restore();
+        }
+
+        window.addEventListener('resize', () => {
+            const currentPage = document.querySelector('.page.active');
+            if (currentPage && currentPage.id === 'analysis') {
+                initChart();
+            }
+        });
+
+        // Add Cow Modal Functions
+        function openAddCowModal() {
+            document.getElementById('addCowModal').classList.add('active');
+        }
+
+        function closeAddCowModal() {
+            document.getElementById('addCowModal').classList.remove('active');
+            document.getElementById('cowName').value = '';
+            document.getElementById('cowBreed').value = '';
+            document.getElementById('deviceId').value = '';
+            document.getElementById('deviceStatusDot').classList.remove('connected');
+            document.getElementById('deviceStatusText').textContent = 'Not Connected';
+        }
+
+        function testConnection() {
+            const deviceId = document.getElementById('deviceId').value;
+            const statusDot = document.getElementById('deviceStatusDot');
+            const statusText = document.getElementById('deviceStatusText');
+            
+            if (!deviceId) {
+                alert('Please enter a Device ID first');
+                return;
+            }
+            
+            statusText.textContent = 'Testing connection...';
+            statusDot.classList.remove('connected');
+            
+            setTimeout(() => {
+                const isConnected = Math.random() > 0.3;
+                
+                if (isConnected) {
+                    statusDot.classList.add('connected');
+                    statusText.textContent = 'Device Connected ✓';
+                    statusText.style.color = '#2d2d2d';
+                } else {
+                    statusText.textContent = 'Connection Failed ✗';
+                    statusText.style.color = '#999';
+                }
+            }, 1500);
+        }
+
+        function addNewCow(event) {
+            event.preventDefault();
+            
+            const cowName = document.getElementById('cowName').value;
+            const cowBreed = document.getElementById('cowBreed').value;
+            const deviceId = document.getElementById('deviceId').value;
+            const isConnected = document.getElementById('deviceStatusDot').classList.contains('connected');
+            
+            if (!isConnected) {
+                if (!confirm('Device is not connected. Do you want to add the cow anyway?')) {
+                    return;
+                }
+            }
+            
+            alert(`Cow "${cowName}" (${cowBreed}) has been added successfully!\nDevice ID: ${deviceId}\nStatus: ${isConnected ? 'Connected' : 'Offline'}`);
+            closeAddCowModal();
+        }
+
+        // Detail Modal Functions
+        function openDetailModal(metric) {
+            const modal = document.getElementById('detailModal');
+            const title = document.getElementById('detailTitle');
+            const content = document.getElementById('detailContent');
+            
+            const metricData = {
+                temperature: {
+                    title: '🌡️ Temperature Analysis',
+                    current: '98.6°F',
+                    average: '98.5°F',
+                    min: '97.8°F',
+                    max: '99.2°F',
+                    trend: 'Stable',
+                    description: 'Body temperature is within normal range. No fever detected. Temperature has been consistent over the past 24 hours.'
+                },
+                heartrate: {
+                    title: '❤️ Heart Rate Analysis',
+                    current: '72 BPM',
+                    average: '71 BPM',
+                    min: '65 BPM',
+                    max: '78 BPM',
+                    trend: 'Normal',
+                    description: 'Heart rate is healthy and stable. No arrhythmias detected. Activity-adjusted heart rate shows good cardiovascular health.'
+                },
+                activity: {
+                    title: '🏃 Activity Analysis',
+                    current: '85%',
+                    average: '82%',
+                    min: '45%',
+                    max: '95%',
+                    trend: 'Increasing',
+                    description: 'Activity levels are excellent. The cow is showing increased movement compared to last week, indicating good energy and health.'
+                },
+                rumination: {
+                    title: '🌾 Rumination Analysis',
+                    current: '420 min',
+                    average: '410 min',
+                    min: '380 min',
+                    max: '450 min',
+                    trend: 'Optimal',
+                    description: 'Rumination time is within optimal range. Digestive health appears excellent. Feeding patterns are consistent and healthy.'
+                }
+            };
+            
+            const data = metricData[metric];
+            
+            title.textContent = data.title;
+            content.innerHTML = `
+                <div class="detail-chart">
+                    <canvas id="detailChart"></canvas>
+                </div>
+                
+                <div class="detail-stats">
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">Current</div>
+                        <div class="detail-stat-value">${data.current}</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">24h Average</div>
+                        <div class="detail-stat-value">${data.average}</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">Trend</div>
+                        <div class="detail-stat-value">${data.trend}</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">Min (24h)</div>
+                        <div class="detail-stat-value">${data.min}</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">Max (24h)</div>
+                        <div class="detail-stat-value">${data.max}</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-label">Status</div>
+                        <div class="detail-stat-value" style="font-size: 1.2rem;">✓ Normal</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding: 1rem; background: #f5f5f5; border-radius: 5px;">
+                    <h4 style="color: #1a1a1a; margin-bottom: 0.5rem;">Analysis</h4>
+                    <p style="color: #555; line-height: 1.6;">${data.description}</p>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+            
+            setTimeout(() => drawDetailChart(metric), 100);
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function drawDetailChart(metric) {
+            const canvas = document.getElementById('detailChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.offsetWidth - 48;
+            const height = 200;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const dataPoints = 24;
+            let data = [];
+            
+            if (metric === 'temperature') {
+                for (let i = 0; i < dataPoints; i++) {
+                    data.push(98.0 + Math.random() * 1.5);
+                }
+            } else if (metric === 'heartrate') {
+                for (let i = 0; i < dataPoints; i++) {
+                    data.push(65 + Math.random() * 15);
+                }
+            } else if (metric === 'activity') {
+                for (let i = 0; i < dataPoints; i++) {
+                    data.push(40 + Math.random() * 55);
+                }
+            } else if (metric === 'rumination') {
+                for (let i = 0; i < dataPoints; i++) {
+                    data.push(380 + Math.random() * 70);
+                }
+            }
+            
+            const padding = 40;
+            const graphWidth = width - padding * 2;
+            const graphHeight = height - padding * 2;
+            
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, width, height);
+            
+            const maxValue = Math.max(...data);
+            const minValue = Math.min(...data);
+            const range = maxValue - minValue;
+            
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (graphHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#1a1a1a';
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            
+            data.forEach((value, index) => {
+                const x = padding + (graphWidth / (data.length - 1)) * index;
+                const normalizedValue = (value - minValue) / range;
+                const y = padding + graphHeight - normalizedValue * graphHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            data.forEach((value, index) => {
+                const x = padding + (graphWidth / (data.length - 1)) * index;
+                const normalizedValue = (value - minValue) / range;
+                const y = padding + graphHeight - normalizedValue * graphHeight;
+                
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+    </script>
+</body>
+</html>
